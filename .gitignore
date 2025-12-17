@@ -71,9 +71,9 @@ tmp/
 temp/
 
 # Large model and dataset files (ignore by default; add back when you intend to version them)
-# /pretrained_models/
-# /cali_data/
-# /final_paper_results/
+/pretrained_models/
+/cali_data/
+# /final_results/
 # /evaluations/data_reference_batch/
 *.pt
 *.pth

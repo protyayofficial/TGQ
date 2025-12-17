@@ -35,6 +35,8 @@ pip install -r requirements.txt
 - Put large pretrained files (for example, `DiT-XL-2-256x256.pt`, safetensors, VAE weights) in `pretrained_models/`.
 - Put calibration data (e.g. `cali_data_256.pth`, `cali_data_512.pth`) in `cali_data/`.
 
+Auto-download: If the `pretrained_models/` directory or the SD-VAE folder `pretrained_models/sd-vae-ft-mse` (or `sd-vae-ft-ema`) is missing, the code will attempt to auto-download the SD VAE from Hugging Face the first time it is needed. This requires the Python package `huggingface-hub` to be installed (see Dependencies below). If auto-download fails, place the VAE files manually under `pretrained_models/sd-vae-ft-<mse|ema>/`.
+
 
 ## Running the code
 
@@ -43,6 +45,24 @@ pip install -r requirements.txt
 Example Script:
 ```bash
 python quant_main.py --wbits 4 --abits 8 --num-fid-samples 1000 --cfg-scale 1.5 --image-size 256
+```
+
+Generate calibration data
+
+Before quantization you should generate calibration samples. Run the helper script to sample from a pretrained DiT and save calibration tensors to `cali_data/`:
+
+```bash
+python collect_cali_data.py --image-size 256 --num-cali-data 256 --batch-size 16
+```
+
+This will create `cali_data/cali_data_256.pth` (or `cali_data_512.pth` for 512-size images). Use the generated file when running quantization.
+
+Dependencies (additional)
+
+- To enable automatic SD-VAE downloads from Hugging Face, install `huggingface-hub`:
+
+```bash
+pip install huggingface-hub
 ```
 
 ## Tips and troubleshooting

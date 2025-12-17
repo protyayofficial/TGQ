@@ -21,7 +21,7 @@ from glob import glob
 
 from diffusion import create_diffusion
 from diffusers.models import AutoencoderKL
-from utils.download import find_model
+from utils.download import find_model, ensure_sd_vae
 from models.models import DiT_models
 from utils.logger_setup import create_logger
 import time
@@ -426,6 +426,12 @@ def main():
     print(f"Baseline (FP16) total: {baseline_fp16_mb:.2f} MB\n")
     
     diffusion = create_diffusion(str(args.num_sampling_steps))
+    # Ensure SD VAE weights are available locally (auto-download from Hugging Face if needed)
+    try:
+        ensure_sd_vae(args.vae)
+    except Exception as e:
+        print(f"Warning: could not auto-download SD VAE: {e}")
+        print(f"Make sure ./pretrained_models/sd-vae-ft-{args.vae} exists before running.")
     vae = AutoencoderKL.from_pretrained(
         f"./pretrained_models/sd-vae-ft-{args.vae}"
     ).to(device)
@@ -698,7 +704,7 @@ def create_argparser():
                        help='Number of samples for FID calculation (0 = skip)')
     
     # Misc
-    parser.add_argument("--results-dir", type=str, default="./final_paper_results")
+    parser.add_argument("--results-dir", type=str, default="./final_results")
     parser.add_argument("--tf32", action="store_true",
                        help='Enable TF32 for faster computation on Ampere GPUs')
     parser.add_argument("--size-verbose", action="store_true",
